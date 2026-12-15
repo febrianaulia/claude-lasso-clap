@@ -1,0 +1,8 @@
+# macOS built app bundle (rebuild locally via `npm run build:mac`)
+ClaudeLassoFloating.app/
+
+# macOS & editor artifacts
+.DS_Store
+*.swp
+*.swo
+node_modules/
