@@ -1,0 +1,69 @@
+{
+  "name": "claude-code-lasso-desktop",
+  "version": "1.0.0",
+  "description": "Windows desktop transparent floating overlay for Claude Code Lasso — Clap to Whip!",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "id.claudelasso.floating",
+    "productName": "Claude Code Lasso",
+    "directories": {
+      "output": "../dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "handle.html",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../index.html",
+        "to": "web/index.html"
+      },
+      {
+        "from": "../styles.css",
+        "to": "web/styles.css"
+      },
+      {
+        "from": "../js",
+        "to": "web/js"
+      },
+      {
+        "from": "../assets",
+        "to": "web/assets"
+      }
+    ],
+    "win": {
+      "icon": "../assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "Claude-Code-Lasso-${version}-Windows-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Claude-Code-Lasso-${version}-Windows-Portable.${ext}"
+    }
+  }
+}

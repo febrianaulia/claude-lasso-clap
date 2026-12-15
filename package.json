@@ -1,11 +1,12 @@
 {
   "name": "claude-lasso-clap",
   "version": "1.0.0",
-  "description": "Interactive clap-to-whip app: clap into your laptop microphone to make a pixel cowboy whip Claude Code, with transparent macOS floating mode.",
+  "description": "Interactive clap-to-whip app: clap into your laptop microphone to make a pixel cowboy whip Claude Code, with transparent floating desktop apps for macOS and Windows.",
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
     "build:mac": "bash macos/build-app.sh",
+    "build:dmg": "bash macos/build-dmg.sh",
     "floating": "open ClaudeLassoFloating.app"
   }
 }

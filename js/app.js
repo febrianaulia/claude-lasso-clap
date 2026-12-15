@@ -9,6 +9,7 @@ const params = new URLSearchParams(window.location.search);
 const IS_FLOATING_PARAM = params.get('floating') === '1';
 const IS_TRANSPARENT = params.get('transparent') === '1';
 const IS_NATIVE = params.get('native') === '1';
+const IS_ELECTRON = params.get('electron') === '1';
 const IS_FREE2D_NATIVE = params.get('free2d') === '1';
 
 if (IS_TRANSPARENT) {
@@ -125,7 +126,7 @@ function syncDistanceUI(norm) {
 }
 
 function saveCharacterPositions() {
-  if (IS_NATIVE) return;
+  if (IS_NATIVE || IS_ELECTRON) return;
   try {
     localStorage.setItem(
       STORAGE_POS_KEY,
@@ -135,7 +136,7 @@ function saveCharacterPositions() {
 }
 
 function restoreCharacterPositions() {
-  if (IS_NATIVE) return;
+  if (IS_NATIVE || IS_ELECTRON) return;
   try {
     const raw = localStorage.getItem(STORAGE_POS_KEY);
     if (raw) {
@@ -211,6 +212,9 @@ function fireWhip({ intensity = 1, source = 'clap' } = {}) {
   scene.triggerWhip({ combo, intensity, source });
 
   if (source === 'clap') {
+    if (IS_ELECTRON && window.electronAPI) {
+      window.electronAPI.reportClap();
+    }
     els.micBadge.classList.add('triggered');
     els.micBadgeText.textContent = 'CLAP!';
     els.meterStatus.textContent = '👏 CLAP DETECTED!';
@@ -275,6 +279,9 @@ function setMicUI(active) {
   els.hudMic.classList.toggle('active', active);
   els.hudMicLabel.textContent = active ? 'Mic ON' : 'Mic';
   if (els.dragPill) els.dragPill.classList.toggle('mic-on', active);
+  if (IS_ELECTRON && window.electronAPI) {
+    window.electronAPI.reportMicState(active);
+  }
   scene.setMicState(active, 0);
 }
 
@@ -716,4 +723,26 @@ scene.start();
 // In native transparent macOS app, notify Swift we are ready (Swift auto-starts mic!)
 if (IS_NATIVE) {
   postNative('ready', { sensitivity: Number(els.hudSens.value) });
+}
+
+// In Electron Windows transparent floating app, wire IPC and auto-start laptop mic!
+if (IS_ELECTRON && window.electronAPI) {
+  window.electronAPI.onPositions((pos) => {
+    scene.setNativePositions(pos);
+  });
+  window.electronAPI.onManualWhip(() => {
+    fireWhip({ intensity: 1.05, source: 'manual' });
+  });
+  window.electronAPI.onToggleMic(() => {
+    if (detector.active) disableMic();
+    else enableMic();
+  });
+  window.electronAPI.onSetSfx((enabled) => {
+    setSfxUI(Boolean(enabled));
+  });
+  window.electronAPI.onSetSensitivity((val) => {
+    updateThresholdMarker(val);
+  });
+  window.electronAPI.ready();
+  enableMic();
 }
