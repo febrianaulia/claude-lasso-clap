@@ -1,6 +1,6 @@
 {
   "name": "claude-code-lasso-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Windows desktop transparent floating overlay for Claude Code Lasso — Clap to Whip!",
   "main": "main.js",
   "private": true,

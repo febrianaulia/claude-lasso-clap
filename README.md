@@ -12,9 +12,9 @@ Grab the latest pre-built installers from the **[Releases page](https://github.c
 
 | Platform | File | Notes |
 | :--- | :--- | :--- |
-| **macOS** (Apple Silicon & Intel) | `Claude-Code-Lasso-1.0.0-macOS.dmg` | Universal native Swift app (~710 KB). Open `.dmg` and drag **Claude Lasso Floating.app** to **Applications**. |
-| **Windows** (Installer) | `Claude-Code-Lasso-1.0.0-Windows-Setup.exe` | Standard Windows installer with Desktop & Start Menu shortcuts. |
-| **Windows** (Portable) | `Claude-Code-Lasso-1.0.0-Windows-Portable.exe` | Run directly without installing. |
+| **macOS** (Apple Silicon & Intel) | `Claude-Code-Lasso-1.0.1-macOS.dmg` | Universal native Swift app (~670 KB). Open `.dmg` and drag **Claude Lasso Floating.app** to **Applications**. |
+| **Windows** (Installer) | `Claude-Code-Lasso-1.0.1-Windows-Setup.exe` | Standard Windows installer with Desktop & Start Menu shortcuts. |
+| **Windows** (Portable) | `Claude-Code-Lasso-1.0.1-Windows-Portable.exe` | Run directly without installing. |
 
 > **First-launch note (unsigned open-source app):**
 > - **macOS**: Right-click the app → **Open** (or allow under *System Settings → Privacy & Security*), then allow Microphone access when prompted.

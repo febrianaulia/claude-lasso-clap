@@ -3,6 +3,12 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
+// Prevent duplicate floating overlays if user double-clicks the desktop shortcut twice
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+}
+
 // Allow Web Audio clap detection & whip SFX to start immediately without requiring a user click
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
@@ -319,11 +325,13 @@ function createWindows() {
   const sizes = handleSizes();
 
   // 1. Fullscreen transparent click-through overlay canvas
+  // Note: height is `fullBounds.height - 1` so Windows DWM never treats the transparent
+  // frameless window as exclusive fullscreen (which would turn transparency solid black).
   overlayWin = new BrowserWindow({
     x: fullBounds.x,
     y: fullBounds.y,
     width: fullBounds.width,
-    height: fullBounds.height,
+    height: Math.max(200, fullBounds.height - 1),
     transparent: true,
     frame: false,
     hasShadow: false,
@@ -375,6 +383,9 @@ function createWindows() {
     });
     win.setAlwaysOnTop(true, 'screen-saver', 1);
     win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    win.webContents.on('did-finish-load', () => {
+      win.webContents.send('handle-state', { micActive, clapFlash: false });
+    });
     win.loadFile(path.join(__dirname, 'handle.html'), { query: { char: charName } });
     return win;
   };
@@ -429,11 +440,12 @@ ipcMain.on('handle-drag-move', (_e, { char, dx, dy }) => {
   if (!win || !start) return;
 
   const wa = screen.getPrimaryDisplay().workArea;
-  const b = win.getBounds();
-  const nextX = Math.max(wa.x - 16, Math.min(wa.x + wa.width - b.width + 16, Math.round(start.x + dx)));
-  const nextY = Math.max(wa.y - 12, Math.min(wa.y + wa.height - b.height + 12, Math.round(start.y + dy)));
+  const targetSize = handleSizes()[char];
+  const nextX = Math.max(wa.x - 16, Math.min(wa.x + wa.width - targetSize.width + 16, Math.round(start.x + dx)));
+  const nextY = Math.max(wa.y - 12, Math.min(wa.y + wa.height - targetSize.height + 12, Math.round(start.y + dy)));
 
-  win.setPosition(nextX, nextY);
+  // Use setBounds with explicit size to prevent Windows fractional-DPI window size drift
+  win.setBounds({ x: nextX, y: nextY, width: targetSize.width, height: targetSize.height });
   syncPositionsToOverlay(true);
 });
 
@@ -460,6 +472,13 @@ app.whenReady().then(async () => {
 
   await startLocalStaticServer();
   createWindows();
+
+  screen.on('display-metrics-changed', () => {
+    if (!overlayWin || overlayWin.isDestroyed()) return;
+    const b = screen.getPrimaryDisplay().bounds;
+    overlayWin.setBounds({ x: b.x, y: b.y, width: b.width, height: Math.max(200, b.height - 1) });
+    syncPositionsToOverlay(false);
+  });
 });
 
 app.on('window-all-closed', () => {
